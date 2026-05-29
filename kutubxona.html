@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odat — Kutubxona</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<style>
+:root {
+    --primary: #6366f1;
+    --secondary: #facc15;
+    --dark-bg: #0b0f1a;
+    --glass: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.1);
+    --white: #ffffff;
+}
+
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif;}
+body {background:var(--dark-bg); color:var(--white); min-height:100vh; overflow-x:hidden;}
+
+/* NAV */
+nav {
+    position:fixed; top:0; left:0; width:100%; padding:20px 50px;
+    display:flex; justify-content:space-between; align-items:center;
+    background: rgba(11,15,26,0.9); border-bottom:1px solid var(--border); z-index:1000;
+}
+.logo {font-size:26px; font-weight:800; letter-spacing:2px; color: var(--primary); text-shadow:0 0 10px rgba(99,102,241,0.5);}
+.nav-links,#userNav {display:flex; gap:25px; align-items:center;}
+.nav-links a {color:#94a3b8; text-decoration:none; font-size:14px; font-weight:500; transition:0.3s;}
+.nav-links a:hover {color: var(--primary);}
+.btn-action {background:var(--primary); color:white; padding:10px 25px; border-radius:50px; border:none; cursor:pointer; font-weight:600; transition:0.3s;}
+.btn-action:hover {transform: translateY(-2px); box-shadow:0 5px 15px rgba(99,102,241,0.4);}
+.btn-logout{background:#ef4444;}
+.btn-close{position:absolute; right:20px; top:20px; background:none; border:none; color:white; cursor:pointer; font-size:20px;}
+.welcome-user{color:var(--secondary); font-weight:bold;}
+.highlight{color:var(--primary);}
+
+/* HERO */
+.hero{height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:0 20px; background: radial-gradient(circle at center, rgba(99,102,241,0.1) 0%, transparent 70%);}
+.hero h1{font-size:4rem; margin-bottom:20px; line-height:1.1;}
+.hero p{max-width:650px; color:#94a3b8; font-size:1.2rem; line-height:1.6;}
+
+/* MODAL */
+.modal-overlay{position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); display:none; justify-content:center; align-items:center; z-index:2000;}
+.modal-content{background:#1e293b; padding:40px; border-radius:24px; width:90%; max-width:400px; border:1px solid var(--border); position:relative; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);}
+.modal-content h2{text-align:center; margin-bottom:25px;}
+.modal-content input{width:100%; padding:14px; margin-bottom:15px; background:#0f172a; border:1px solid var(--border); border-radius:12px; color:white; outline:none;}
+
+/* LIBRARY */
+#library-section{display:none; padding:180px 50px 50px;}
+#library-section h2{margin-bottom:40px; font-size:2rem;}
+.book-grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:25px;}
+.book-card{background: var(--glass); border:1px solid var(--border); border-radius:20px; overflow:hidden; transition:0.3s ease; cursor:pointer;}
+.book-card:hover{transform: translateY(-5px); background: rgba(255,255,255,0.08); border-color: var(--primary);}
+.book-cover{width:100%; height:250px; object-fit:cover; display:block;}
+.book-title{text-align:center; font-size:1.1rem; padding:10px 0;}
+.pdf-btn{width:100%; padding:10px 0; background: var(--secondary); color:#000; border:none; border-radius:0 0 20px 20px; cursor:pointer; font-weight:600; transition:0.3s;}
+.pdf-btn:hover{opacity:0.8;}
+
+/* FOOTER */
+footer{padding:20px; text-align:center; font-size:12px; color:#94a3b8;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">ODAT</div>
+    <div class="nav-links" id="navLinks">
+        <button class="btn-action" onclick="toggleModal(true)">Kirish</button>
+    </div>
+    <div class="nav-links hidden" id="userNav">
+        <span id="welcomeUser" class="welcome-user"></span>
+        <button class="btn-action btn-logout" onclick="logout()">Chiqish</button>
+    </div>
+</nav>
+
+<section class="hero" id="hero-section">
+    <h1>Muvaffaqiyat — <span class="highlight">Odatdir</span></h1>
+    <p>"Odat" platformasi orqali dunyoning eng sara kitoblarni o'qing, tahlil qiling va o'z bilimingizni boyiting.</p>
+</section>
+
+<section id="library-section">
+    <h2>Kitoblar to'plami</h2>
+    <div class="book-grid" id="bookGrid"></div>
+</section>
+
+<div class="modal-overlay" id="loginModal">
+    <div class="modal-content">
+        <button class="btn-close" onclick="toggleModal(false)"><i class="fas fa-times"></i></button>
+        <h2>Tizimga kirish</h2>
+        <input type="email" id="emailInput" placeholder="Gmail kiriting">
+        <input type="password" id="passwordInput" placeholder="Parol">
+        <button class="btn-action" onclick="login()">Kirish</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 Odat. Barcha huquqlar himoyalangan.
+</footer>
+
+<script>
+function toggleModal(show){
+    document.getElementById('loginModal').style.display = show?'flex':'none';
+}
+
+// Load page, check localStorage
+document.addEventListener('DOMContentLoaded', ()=>{
+    const user = JSON.parse(localStorage.getItem('user'));
+    if(user){ showLibrary(user); }
+
+    // Enter key login
+    const inputs = document.querySelectorAll('#emailInput, #passwordInput');
+    inputs.forEach(input => input.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){login();} }));
+
+    // Keyboard navigation for library cards
+    document.addEventListener('keydown',(e)=>{
+        if(document.getElementById('library-section').style.display==='block'){
+            const cards = document.querySelectorAll('.book-card');
+            let active = document.activeElement;
+            let index = Array.from(cards).indexOf(active);
+            if(e.key==='ArrowDown' || e.key==='PageDown'){
+                e.preventDefault();
+                if(index<cards.length-1) cards[index+1].focus();
+                else if(index===-1 && cards.length>0) cards[0].focus();
+            }else if(e.key==='ArrowUp' || e.key==='PageUp'){
+                e.preventDefault();
+                if(index>0) cards[index-1].focus();
+            }
+        }
+    });
+});
+
+function login(){
+    const email = document.getElementById('emailInput').value.trim();
+    const pass = document.getElementById('passwordInput').value.trim();
+    if(!email || !pass){ alert("Email va parolni kiriting!"); return; }
+    if(!email.endsWith("@gmail.com")){ alert("Faqat Gmail manzillar qabul qilinadi!"); return; }
+    const user = {email, pass};
+    localStorage.setItem('user', JSON.stringify(user));
+    showLibrary(user);
+    toggleModal(false);
+}
+
+function logout(){
+    localStorage.removeItem('user');
+    window.location.reload();
+}
+
+function showLibrary(user){
+    document.getElementById('hero-section').style.display='none';
+    document.getElementById('library-section').style.display='block';
+    document.getElementById('navLinks').classList.add('hidden');
+    document.getElementById('userNav').classList.remove('hidden');
+    document.getElementById('welcomeUser').innerText = "Salom, "+user.email+"!";
+    generateBooks();
+}
+
+function generateBooks(){
+    const grid = document.getElementById('bookGrid');
+    grid.innerHTML='';
+
+    // Har bir kitob uchun rasm, nom, pdf link
+    const books = [
+        {img:"1.webp", title:"Jinoyat va Jazo", pdf:"jinoyat va jazo.pdf"},
+        {img:"3.jpg", title:"O'tkan kunlar", pdf:"2.pdf"},
+        {img:"images.jfif", title:"Harry Potter", pdf:"harrypotter.pdf"},
+        {img:"original.webp", title:"Andisha va G'urur", pdf:"6.pdf"},
+        {img:"9.png", title:"Frankenstein", pdf:"frank.pdf"},
+        {img:"img.jpg", title:"Ufq", pdf:"31_Ufq.pdf"},
+        {img:"7.jpg", title:"Urush va Tinchlik", pdf:"True.pdf"},
+        {img:"8.jfif", title:"Mehrobdan chayon", pdf:"mehrobdan.pdf"},
+        {img:"dengiz.jpg", title:"Chol va Dengiz", pdf:"5.pdf"},
+        {img:"19.jpg", title:"1984", pdf:"1984.pdf"},
+        {img:"molxona.webp", title:"Molxona", pdf:"%40Kutubxonaan1Jorj-Oruell-Molxona.pdf"},
+        {img:"ikki.jpg", title:"Ikki eshik orasi", pdf:"ikki.pdf"},
+        {img:"dunyo.jpg", title:"Dunyoning ishlari", pdf:"dunyo.pdf"},
+        {img:"muqaddima.webp", title:"Muqaddima", pdf:"muqaddima.pdf"},
+        {img:"evrilish.jpg", title:"Evrilish", pdf:"Frans Kafka.docx"},
+        // shu tarzda hamma kitoblar
+    ];
+
+    books.forEach(book => {
+        const card = document.createElement('div');
+        card.className='book-card';
+        card.tabIndex=0; // keyboard uchun
+        card.innerHTML = `
+            <img class="book-cover" src="${book.img}" alt="${book.title}">
+            <div class="book-title">${book.title}</div>
+            <button class="pdf-btn" onclick="window.open('${book.pdf}','_blank')">PDF</button>
+        `;
+        grid.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
